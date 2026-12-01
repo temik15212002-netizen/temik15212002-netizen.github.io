@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechClient.com — Minecraft 1.21.11 Client</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- RU NO-VPN MIRROR BAR (shown when needed or for Russian users) -->
+  <div id="ruMirrorBar" class="ru-banner hidden">
+    <span>🇷🇺 <strong>Версия для РФ (без VPN)</strong> — сайт, превью ClickGUI, покупка через <a href="https://t.me/TechClientShopBot" target="_blank">@TechClientShopBot</a> (Stars ⭐ / CryptoBot) и скачивание загрузчика работают напрямую.</span>
+  </div>
+
+  <!-- HEADER -->
+  <header class="nav-wrap">
+    <nav class="nav">
+      <a href="#top" class="brand">
+        <img src="./logo.png" alt="TechClient.com" />
+        <span>TechClient.com</span>
+        <span class="brand-beta">BETA 1.21.11</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#features">Функции</a>
+        <a href="#pricing">Цены</a>
+        <a href="#cabinet" id="navCabinetLink" class="hidden">Кабинет</a>
+        <a href="#owner" id="navOwnerLink" class="hidden">Панель владельца</a>
+        <a href="#faq">Помощь</a>
+      </div>
+
+      <div class="nav-actions" id="navGuest">
+        <button class="btn btn-ghost" onclick="openAuthModal('login')">Войти</button>
+        <button class="btn btn-white btn-pill" onclick="openAuthModal('register')">Регистрация →</button>
+      </div>
+
+      <div class="nav-actions hidden" id="navAuthed">
+        <div class="nav-user" onclick="document.getElementById('cabinet').scrollIntoView({behavior:'smooth'})">
+          <img id="navAvatar" src="./logo.png" alt="avatar" />
+          <span id="navDisplayName" style="font-size:13px;font-weight:600;">User</span>
+          <span id="navRoleTag" class="role-tag">TECH</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()">Выйти</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <div class="container">
+      <div class="hero-center">
+        <div class="hero-kicker">
+          <span class="dot"></span>
+          <span>TECHCLIENT 1.21.11 · НОВЫЙ CLICKGUI 2.0 · 3D ШЕЙДЕРЫ · БЕТА</span>
+        </div>
+        <h1>TechClient<br /><span class="grad-word">новый уровень</span></h1>
+        <p class="hero-sub">
+          Приватный клиент для Minecraft 1.21.11 от <strong>Techtikkk</strong>.
+          Обновлённый быстрый ClickGUI, 3D облака и лучи солнца, кинематографичные DeathAnimation, CS2 ножи, питомцы и автообновления.
+        </p>
+        <div class="hero-cta">
+          <a href="#pricing" class="btn btn-white btn-pill" style="padding:11px 24px;">Выбрать тариф ↗</a>
+          <a id="heroTgBtn" href="https://t.me/TechClientShopBot" target="_blank" class="btn btn-outline btn-pill" style="padding:11px 22px;">Купить в Telegram ⭐</a>
+          <a id="heroMirrorDlBtn" href="https://github.com/temik15212002-netizen/techclient-releases/releases/latest/download/TechDownloader.exe" class="btn btn-gold btn-pill hidden" style="padding:11px 20px;">⬇ Скачать TechDownloader</a>
+          <button id="heroRegBtn" class="btn btn-outline btn-pill" style="padding:11px 22px;" onclick="openAuthModal('register')">Создать аккаунт</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE NEW CLICKGUI 2.0 SHOWCASE -->
+    <div class="hero-preview-wrap">
+      <div class="cg-shell">
+        <!-- Top floating header -->
+        <div class="cg-header">
+          <div class="cg-pill-bar">
+            <img class="cg-logo" src="./logo.png" alt="Tech" />
+            <strong style="font-size:13.5px;letter-spacing:-0.01em;">TechClient</strong>
+            <span class="mono" style="font-size:10px;color:var(--accent);">1.21.11</span>
+          </div>
+
+          <div class="cg-search-box">
+            <span style="color:var(--text-3);font-size:13px;">⌕</span>
+            <input id="cgSearchInput" type="text" placeholder="Поиск модулей (например, Death, Weather)..." oninput="renderPreviewGui()" />
+          </div>
+
+          <div class="cg-top-pills">
+            <button id="cgFilterActive" class="cg-top-btn" onclick="togglePreviewOnlyActive()">Активные</button>
+            <button class="cg-top-btn" onclick="setPreviewCat('visuals')">✦ Визуалы</button>
+            <button class="cg-top-btn active" onclick="toast('В игре ПКМ по модулю открывает живое 3D превью одного модуля')">Превью</button>
+            <button class="cg-top-btn danger" onclick="toast('Unhook безопасно выгружает клиент из памяти')">Unhook</button>
+          </div>
+        </div>
+
+        <!-- Module cards grid -->
+        <div id="cgGrid" class="cg-grid"></div>
+
+        <!-- Profile popup (toggled by clicking bottom-left profile pill) -->
+        <div id="cgProfilePopup" class="cg-profile-popup hidden">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img class="cg-prof-ava" style="width:40px;height:40px;" src="./logo.png" alt="Techtikkk" />
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong style="font-size:14px;">Techtikkk</strong>
+                <span class="role-tag dev">DEV</span>
+              </div>
+              <div class="mono" style="font-size:10.5px;color:var(--text-3);">temik15212002@gmail.com</div>
+            </div>
+          </div>
+          <div class="cg-pop-row"><span style="color:var(--text-3);">Роль</span><strong style="color:var(--accent);">Разработчик</strong></div>
+          <div class="cg-pop-row"><span style="color:var(--text-3);">Подписка</span><strong style="color:var(--ok);">Навсегда</strong></div>
+          <div class="cg-pop-row"><span style="color:var(--text-3);">Бета-доступ</span><strong style="color:var(--gold);">Активен (BETA)</strong></div>
+          <div class="cg-pop-row"><span style="color:var(--text-3);">Регистрация</span><span class="mono">01.12.2026</span></div>
+        </div>
+
+        <!-- Bottom bar: Left rounded profile pill + Right floating category dock -->
+        <div class="cg-footer">
+          <div class="cg-profile-pill" onclick="togglePreviewProfile()" title="Нажмите, чтобы посмотреть профиль">
+            <img id="cgProfAva" class="cg-prof-ava" src="./logo.png" alt="avatar" />
+            <div style="line-height:1.2;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong id="cgProfName" style="font-size:12.5px;">Techtikkk</strong>
+                <span id="cgProfTag" class="role-tag dev" style="font-size:9px;padding:1px 6px;">DEV</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);">Нажми на профиль</div>
+            </div>
+          </div>
+
+          <div class="cg-dock">
+            <button class="cg-dock-btn active" data-cgcat="visuals" onclick="setPreviewCat('visuals')">Визуалы</button>
+            <button class="cg-dock-btn" data-cgcat="combat" onclick="setPreviewCat('combat')">Бой</button>
+            <button class="cg-dock-btn" data-cgcat="movement" onclick="setPreviewCat('movement')">Движение</button>
+            <button class="cg-dock-btn" data-cgcat="misc" onclick="setPreviewCat('misc')">Оптимизация</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER 02 -->
+  <div class="blueprint-sep">
+    <div class="blueprint-sep-inner">
+      <span class="bp-node"><span class="bp-dot"></span><span>+ TECHCLIENT.COM</span></span>
+      <span>02 · FEATURES</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Продвинутые возможности</h2>
+        <p>Переработанный рендер без просадок FPS, 3D шейдеры атмосферы и новый TechLauncher.</p>
+      </div>
+      <div class="bento-grid">
+        <div class="bento-card">
+          <div class="bento-num"><span>01</span><span>CLICKGUI &amp; FPS</span></div>
+          <div>
+            <h3>Ультра-быстрый ClickGUI 2.0</h3>
+            <p>Запекание текста в единый атлас, переливающиеся темы, золотые BETA-карточки, точное превью каждого визуала по ПКМ и инвентарь в стиле клиента.</p>
+          </div>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num"><span>02</span><span>3D SHADERS &amp; VFX</span></div>
+          <div>
+            <h3>3D Облака, Лучи солнца и DeathAnimation</h3>
+            <p>Объёмные 3D-облака, лучи солнца как в шейдерах, снег со свисающими текстурами, объёмный Шахед, Вознесение, Игральные карты и 3D Караоке.</p>
+          </div>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num"><span>03</span><span>LAUNCHER &amp; OPTIMIZATION</span></div>
+          <div>
+            <h3>Новый TechLauncher и модуль Optimization</h3>
+            <p>Обновлённый лаунчер в стиле ClickGUI со скруглёнными аватарками, встроенная оптимизация FPS (куллинг сущностей, теней и памяти) и автоустановка 1.21.11.</p>
+          </div>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num"><span>04</span><span>IDENTITY &amp; BOT</span></div>
+          <div>
+            <h3>Аватарки, роли и бот @TechClientShopBot</h3>
+            <p>Скруглённая аватарка в ватермарке, ClickGUI, TAB и лаунчере. Мгновенная покупка ключей через CryptoBot и Telegram Stars ⭐ даже из РФ без VPN.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER 03 -->
+  <div class="blueprint-sep">
+    <div class="blueprint-sep-inner">
+      <span class="bp-node"><span class="bp-dot"></span><span>+ PRICING</span></span>
+      <span>03 · SUBSCRIPTION</span>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Простые цены</h2>
+        <p>Оплата через <strong>@CryptoBot</strong> (USDT/TON/BTC) и <strong>Telegram Stars ⭐</strong>. Бета-доступ добавляет +499 ₽ к тарифу.</p>
+      </div>
+
+      <div class="tier-toggle-wrap">
+        <div class="tier-toggle">
+          <button id="tierStable" class="tier-btn active" onclick="setBetaTier(false)">СТАБИЛЬНАЯ · 1.21.11</button>
+          <button id="tierBeta" class="tier-btn" onclick="setBetaTier(true)">✦ БЕТА · +499 ₽</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid" id="pricingGrid"></div>
+
+      <!-- Promo Check Strip -->
+      <div style="max-width:460px;margin:28px auto 0;">
+        <div class="row-inline">
+          <input id="promoInput" class="input mono" placeholder="Промокод (например, TECHBETA)" />
+          <button class="btn btn-outline" onclick="checkPromo()">Применить</button>
+        </div>
+        <div id="promoStatus" style="font-size:12px;color:var(--text-2);margin-top:6px;text-align:center;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CABINET (Authed users) -->
+  <div id="cabinetWrap" class="hidden">
+    <div class="blueprint-sep">
+      <div class="blueprint-sep-inner">
+        <span class="bp-node"><span class="bp-dot"></span><span>+ ACCOUNT</span></span>
+        <span>04 · CABINET</span>
+      </div>
+    </div>
+
+    <section id="cabinet" class="section">
+      <div class="container">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="profile-hero">
+            <div class="profile-left">
+              <img id="cabAvatar" class="avatar-lg" src="./logo.png" alt="avatar" />
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong id="cabDisplayName" style="font-size:20px;">Techtikkk</strong>
+                  <span id="cabRoleTag" class="role-tag">DEV</span>
+                  <span id="cabSubBadge" class="chip">Подписка</span>
+                </div>
+                <div id="cabEmail" class="mono" style="font-size:12px;color:var(--text-3);margin-top:4px;">temik15212002@gmail.com</div>
+                <div id="cabRegDate" style="font-size:11.5px;color:var(--text-3);margin-top:2px;"></div>
+              </div>
+            </div>
+            <div class="row-inline" style="flex-wrap:wrap;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                Загрузить аватар
+                <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadAvatar(this)" />
+              </label>
+              <button class="btn btn-outline btn-sm" onclick="resetAvatar()">Сбросить</button>
+              <button id="btnDownloadBeta" class="btn btn-gold btn-sm hidden" onclick="downloadClient(true)">✦ Скачать Beta TechDownloader.exe</button>
+              <button id="btnDownloadClient" class="btn btn-white btn-sm" onclick="downloadClient(false)">⬇ Скачать TechDownloader.exe</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card" style="background:#0d0c13;">
+              <div class="card-title">Активация ключа</div>
+              <div class="card-sub">Введите ключ формата TECH-XXXX-XXXX-XXXX</div>
+              <div class="row-inline">
+                <input id="keyInput" class="input mono" placeholder="TECH-XXXX-XXXX-XXXX" />
+                <button class="btn btn-white btn-sm" onclick="activateKey()">OK</button>
+              </div>
+            </div>
+
+            <div class="card" style="background:#0d0c13;">
+              <div class="card-title">Ник Minecraft</div>
+              <div class="card-sub">Для отображения роли и скруглённой авы в игре</div>
+              <div class="row-inline">
+                <input id="mcNickInput" class="input" placeholder="Techtikkk" />
+                <button class="btn btn-outline btn-sm" onclick="saveMcNick()">Сохранить</button>
+              </div>
+            </div>
+
+            <div class="card" style="background:#0d0c13;">
+              <div class="card-title">Смена пароля</div>
+              <div class="card-sub">Обновите пароль от аккаунта TechClient.com</div>
+              <div class="row-inline">
+                <input id="curPassInput" type="password" class="input" placeholder="Текущий" />
+                <input id="newPassInput" type="password" class="input" placeholder="Новый" />
+                <button class="btn btn-outline btn-sm" onclick="changePassword()">Сменить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Media Cabinet -->
+        <div id="mediaCabinet" class="card hidden" style="margin-bottom:16px;">
+          <div class="profile-hero" style="margin-bottom:12px;">
+            <div>
+              <div class="card-title">Партнёрский кабинет (Медиа)</div>
+              <div class="card-sub" style="margin-bottom:0;">Процент с покупок по вашему промокоду</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-size:11px;color:var(--text-3);">БАЛАНС</div>
+              <div id="mediaBalance" style="font-size:24px;font-weight:700;">0 ₽</div>
+            </div>
+          </div>
+          <div class="row-inline" style="max-width:560px;margin-bottom:14px;">
+            <input id="payoutAmount" type="number" class="input" placeholder="Сумма (от 300 ₽)" style="max-width:160px;" />
+            <input id="payoutMethod" class="input" placeholder="Реквизиты (СБП / карта / USDT)" />
+            <button class="btn btn-white btn-sm" onclick="requestPayout()">Вывести</button>
+          </div>
+          <div id="mediaPromosList" style="font-size:12.5px;color:var(--text-2);"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- OWNER / ADMIN PANEL (Techtikkk) -->
+  <div id="ownerWrap" class="hidden">
+    <div class="blueprint-sep">
+      <div class="blueprint-sep-inner">
+        <span class="bp-node"><span class="bp-dot"></span><span>+ DEVELOPER ACCESS · TECHTIKKK</span></span>
+        <span>05 · OWNER PANEL</span>
+      </div>
+    </div>
+
+    <section id="owner" class="section">
+      <div class="container">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:28px;font-weight:700;letter-spacing:-0.025em;">Панель владельца</h2>
+            <p style="color:var(--text-2);font-size:13.5px;">Управление пользователями, банами, ролями, ключами, бета-загрузчиком и оплатами.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminOverview()">Обновить данные</button>
+        </div>
+
+        <div class="kpi-grid" id="adminKpis"></div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-atab="orders" onclick="switchAdminTab('orders')">Монитор покупок</button>
+          <button class="tab-btn" data-atab="users" onclick="switchAdminTab('users')">Пользователи / Бан / Роли</button>
+          <button class="tab-btn" data-atab="keys" onclick="switchAdminTab('keys')">Ключи</button>
+          <button class="tab-btn" data-atab="promos" onclick="switchAdminTab('promos')">Промокоды и выплаты</button>
+          <button class="tab-btn" data-atab="integrations" onclick="switchAdminTab('integrations')">CryptoBot, Бот и Загрузчик</button>
+        </div>
+
+        <!-- TAB: ORDERS MONITOR -->
+        <div id="atab-orders" class="card">
+          <div class="card-title">История покупок и активаций</div>
+          <div class="card-sub">Все заказы, суммы, способы оплаты, промокоды, почта покупателя и выданные ключи в реальном времени.</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Покупатель / Email</th>
+                  <th>Тариф</th>
+                  <th>Оплата / Промо</th>
+                  <th>Сумма</th>
+                  <th>Ключ</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: USERS / BAN / ROLES -->
+        <div id="atab-users" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <div class="card-title">Пользователи TechClient.com</div>
+              <div class="card-sub" style="margin-bottom:0;">Повышайте и понижайте роли, выдавайте подписки, баньте и разбанивайте аккаунты.</div>
+            </div>
+            <input id="adminUserSearch" class="input" style="max-width:260px;" placeholder="Поиск по нику или email..." oninput="renderAdminUsers()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Пользователь</th>
+                  <th>Email / MC Ник</th>
+                  <th>Роль</th>
+                  <th>Подписка</th>
+                  <th>Статус / Действия</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: KEYS -->
+        <div id="atab-keys" class="card hidden">
+          <div class="card-title">Генератор ключей</div>
+          <div class="card-sub">Создавайте ключи на 1 мес, 3 мес, 6 мес или навсегда (с Бетой или без).</div>
+          <div class="row-inline" style="flex-wrap:wrap;margin-bottom:18px;">
+            <select id="genPlan" class="select" style="max-width:170px;">
+              <option value="1m">1 месяц (299 ₽)</option>
+              <option value="3m">3 месяца (699 ₽)</option>
+              <option value="6m">6 месяцев (1 199 ₽)</option>
+              <option value="lifetime">Навсегда</option>
+            </select>
+            <input id="genCount" type="number" class="input" value="1" min="1" max="20" style="max-width:90px;" />
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2);cursor:pointer;">
+              <input id="genBeta" type="checkbox" /> + Бета-доступ
+            </label>
+            <button class="btn btn-white btn-sm" onclick="adminCreateKeys()">Создать ключи</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ключ</th>
+                  <th>Тариф</th>
+                  <th>Статус</th>
+                  <th>Создал</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="adminKeysBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: PROMOS & PAYOUTS -->
+        <div id="atab-promos" class="grid-2 hidden">
+          <div class="card">
+            <div class="card-title">Промокоды</div>
+            <div class="card-sub">Создайте промокод со скидкой и привязкой к Медиа-партнёру.</div>
+            <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+              <input id="newPromoCode" class="input mono" placeholder="КОД (напр. TECH10)" />
+              <input id="newPromoDisc" type="number" class="input" placeholder="Скидка %" value="10" />
+              <input id="newPromoOwner" class="input" placeholder="Логин Медиа (опц.)" />
+              <input id="newPromoComm" type="number" class="input" placeholder="Комиссия %" value="15" />
+            </div>
+            <button class="btn btn-white btn-sm" style="margin-bottom:14px;" onclick="adminCreatePromo()">Создать промокод</button>
+            <div id="adminPromosList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Заявки на выплату Медиа</div>
+            <div class="card-sub">Одобряйте или отклоняйте запросы на вывод баланса.</div>
+            <div id="adminPayoutsList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: INTEGRATIONS (CRYPTOBOT + TELEGRAM BOT + DOWNLOADER URLS) -->
+        <div id="atab-integrations" class="grid-2 hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div class="card-title" style="margin:0;">CryptoBot (@CryptoBot)</div>
+              <span id="intCryptoBadge" class="chip">Не подключён</span>
+            </div>
+            <div class="card-sub">
+              Приём реальных оплат в USDT, TON, BTC, ETH и авто-выдача ключей на сайте и в боте.
+            </div>
+            <div class="field">
+              <label>Crypto Pay API Token</label>
+              <input id="intCryptoToken" class="input mono" placeholder="Вставьте API Token из @CryptoBot" autocomplete="off" />
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);margin-bottom:12px;cursor:pointer;">
+              <input id="intCryptoTestnet" type="checkbox" /> Тестовый режим (@CryptoTestnetBot)
+            </label>
+            <div id="intCryptoBalance" style="background:#0d0c13;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text-2);margin-bottom:12px;">
+              Баланс появится после подключения токена.
+            </div>
+            <div class="field">
+              <label>Ссылка TechDownloader.exe (Stable)</label>
+              <input id="intDlUrl" class="input mono" placeholder="https://github.com/.../TechDownloader.exe" />
+            </div>
+            <div class="field">
+              <label>Ссылка TechDownloader.exe (Beta)</label>
+              <input id="intBetaDlUrl" class="input mono" placeholder="https://github.com/.../releases/latest/download/TechDownloader.exe" />
+            </div>
+            <div style="font-size:11.5px;color:var(--text-3);margin-bottom:12px;">
+              Webhook URL: <span id="intWebhookUrl" class="mono"></span>
+            </div>
+            <div class="row-inline">
+              <button class="btn btn-white btn-sm" onclick="saveIntegrations()">Сохранить всё</button>
+              <button class="btn btn-outline btn-sm" onclick="loadAdminIntegrations()">Обновить</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div class="card-title" style="margin:0;">Telegram-бот магазина</div>
+              <span id="intTgBadge" class="chip">Остановлен</span>
+            </div>
+            <div class="card-sub">
+              Покупатели могут брать подписки прямо в Telegram через @CryptoBot или Telegram Stars (⭐), а вы — управлять магазином через <code>/admin</code>.
+            </div>
+            <div class="field">
+              <label>Bot Token (из @BotFather)</label>
+              <input id="intTgToken" class="input mono" placeholder="1234567890:AAF..." autocomplete="off" />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="field">
+                <label>Ваш Telegram ID (для /admin)</label>
+                <input id="intTgOwnerId" class="input mono" placeholder="6325152093" />
+              </div>
+              <div class="field">
+                <label>Курс Stars (₽ за 1 ⭐)</label>
+                <input id="intStarRate" type="number" step="0.1" min="0.5" max="20" class="input mono" value="2.0" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Основная ссылка на сайт</label>
+              <input id="intPublicUrl" class="input mono" placeholder="https://techclient-site.onrender.com" />
+            </div>
+            <button class="btn btn-white btn-sm" onclick="saveIntegrations()">Сохранить и запустить бота</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DIVIDER FAQ -->
+  <div class="blueprint-sep">
+    <div class="blueprint-sep-inner">
+      <span class="bp-node"><span class="bp-dot"></span><span>+ HELP</span></span>
+      <span>06 · FAQ</span>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Нужна помощь?</h2>
+        <p>Ответы на частые вопросы по установке, РФ-доступу без VPN и подписке TechClient.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span><span class="faq-num">01</span>Как открыть и купить TechClient из России без VPN?</span><span>+</span></div>
+          <div class="faq-a">Откройте РФ-зеркало <a href="https://temik15212002-netizen.github.io/" target="_blank" style="color:var(--accent);text-decoration:underline;">temik15212002-netizen.github.io</a> или нашего бота <a href="https://t.me/TechClientShopBot" target="_blank" style="color:var(--accent);text-decoration:underline;">@TechClientShopBot</a> в Telegram — они работают в РФ напрямую без VPN (оплата CryptoBot и Telegram Stars ⭐, а загрузчик качается с GitHub Releases).</div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span><span class="faq-num">02</span>Как установить TechClient 1.21.11 после получения ключа?</span><span>+</span></div>
+          <div class="faq-a">Зарегистрируйтесь по почте, активируйте ключ в Личном кабинете, скачайте свежий <strong>TechDownloader.exe</strong> и войдите тем же логином/почтой — установщик сам поставит Minecraft 1.21.11, Fabric и обновлённый TechLauncher.exe.</div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span><span class="faq-num">03</span>Что даёт Бета-тестирование (+499 ₽)?</span><span>+</span></div>
+          <div class="faq-a">Ранний доступ к закрытым бета-сборкам (новый ClickGUI 2.0, золотые BETA-модули AttackEffects, DeathAnimation, Weather и Lightning, 3D облака и лучи солнца) и бета-тег [BETA] в игре.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:12px;">
+            <img src="./logo.png" alt="TechClient.com" />
+            <span>TechClient.com</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-2);max-width:300px;margin-bottom:14px;">
+            Приватный клиент для Minecraft 1.21.11. Разработчик проекта: <strong style="color:#fff;">Techtikkk</strong>.
+          </p>
+          <span class="chip">Fabric 1.21.11 · Windows x64</span>
+        </div>
+        <div class="footer-col">
+          <h4>Продукт</h4>
+          <a href="#features">Возможности</a>
+          <a href="#pricing">Тарифы</a>
+          <a href="#faq">Частые вопросы</a>
+        </div>
+        <div class="footer-col">
+          <h4>Ссылки</h4>
+          <a href="https://temik15212002-netizen.github.io/" target="_blank">🇷🇺 Сайт для РФ (без VPN)</a>
+          <a href="https://t.me/TechClientShopBot" target="_blank">Telegram-бот @TechClientShopBot</a>
+          <a href="#cabinet">Личный кабинет</a>
+        </div>
+        <div class="footer-col">
+          <h4>Проект</h4>
+          <p>Домен: TechClient.com</p>
+          <p>Владелец: Techtikkk</p>
+          <p>Статус: Бета-тестирование 1.21.11</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 TechClient.com · Разработчик Techtikkk. Not affiliated with Mojang AB.</span>
+        <span class="thanks-badge">✦ Alex15021984 спасибо тебе</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <div class="modal-icon"><img src="./logo.png" alt="Tech" /></div>
+      <div class="modal-title" id="authModalTitle">Добро пожаловать в TechClient.com</div>
+      <div class="modal-sub" id="authModalSub">
+        Нет аккаунта? <a onclick="switchAuthMode('register')">Зарегистрироваться</a>
+      </div>
+
+      <div id="authErr" class="alert err hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="submitLogin(event)">
+        <div class="field">
+          <label>Email или никнейм</label>
+          <input id="loginIdentifier" class="input" placeholder="temik15212002@gmail.com или Techtikkk" required />
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input id="loginPassword" type="password" class="input" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-white btn-full" style="margin-top:6px;">Войти →</button>
+      </form>
+
+      <!-- REGISTER BY EMAIL FORM -->
+      <form id="registerForm" class="hidden" onsubmit="submitRegister(event)">
+        <div class="field">
+          <label>Email</label>
+          <input id="regEmail" type="email" class="input" placeholder="name@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>Никнейм (логин)</label>
+          <input id="regUsername" class="input" placeholder="Например, Player123" required />
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input id="regPassword" type="password" class="input" placeholder="Минимум 4 символа" minlength="4" required />
+        </div>
+        <div class="field">
+          <label>Подтвердите пароль</label>
+          <input id="regConfirm" type="password" class="input" placeholder="Повторите пароль" minlength="4" required />
+        </div>
+        <button type="submit" class="btn btn-white btn-full" style="margin-top:6px;">Создать аккаунт →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHECKOUT RESULT / CRYPTOBOT PAYMENT MODAL -->
+  <div id="orderModal" class="modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeOrderModal()">✕</button>
+      <div class="modal-icon"><img src="./logo.png" alt="Tech" /></div>
+      <div class="modal-title" id="orderModalTitle">Оплата заказа</div>
+      <div id="orderSummary" class="modal-sub">Тариф успешно сформирован.</div>
+
+      <!-- CRYPTOBOT PENDING VIEW -->
+      <div id="orderCryptoPending" class="hidden">
+        <div style="background:#0d0c13;border:1px solid var(--border-hi);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;">
+          <div class="mono" style="font-size:10.5px;color:var(--text-3);margin-bottom:6px;">ОПЛАТА ЧЕРЕЗ @CRYPTOBOT (USDT · TON · BTC · ETH)</div>
+          <div id="orderCryptoStatus" style="font-size:13px;color:var(--text-2);">Ожидаем подтверждение оплаты...</div>
+        </div>
+        <a id="orderCryptoPayLink" href="#" target="_blank" class="btn btn-white btn-full" style="margin-bottom:8px;">Оплатить в @CryptoBot ↗</a>
+        <button class="btn btn-outline btn-full" onclick="checkActiveCryptoInvoice(true)">Я оплатил — проверить</button>
+      </div>
+
+      <!-- TELEGRAM STARS VIEW -->
+      <div id="orderStarsPending" class="hidden">
+        <div style="background:#0d0c13;border:1px solid var(--border-hi);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;">
+          <div class="mono" style="font-size:10.5px;color:var(--text-3);margin-bottom:6px;">ОПЛАТА В TELEGRAM-БОТЕ (⭐ STARS / CRYPTOBOT)</div>
+          <div id="orderStarsInfo" style="font-size:13px;color:var(--text-2);">Откройте бота для мгновенной оплаты и получения ключа.</div>
+        </div>
+        <a id="orderStarsPayLink" href="https://t.me/TechClientShopBot" target="_blank" class="btn btn-white btn-full" style="margin-bottom:8px;">Открыть @TechClientShopBot ↗</a>
+        <button class="btn btn-outline btn-full" onclick="closeOrderModal()">Закрыть</button>
+      </div>
+
+      <!-- KEY ISSUED VIEW -->
+      <div id="orderKeyReady">
+        <div style="background:#0d0c13;border:1px solid var(--border-hi);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;">
+          <div class="mono" style="font-size:10.5px;color:var(--text-3);margin-bottom:6px;">ВАШ КЛЮЧ АКТИВАЦИИ</div>
+          <div id="orderKeyCode" class="mono" style="font-size:16px;font-weight:700;letter-spacing:0.06em;">TECH-XXXX-XXXX-XXXX</div>
+        </div>
+        <div class="row-inline">
+          <button class="btn btn-white btn-full" onclick="activateOrderKeyNow()">Активировать сейчас</button>
+          <button class="btn btn-outline" onclick="copyText(document.getElementById('orderKeyCode').textContent)">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Готово</div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
